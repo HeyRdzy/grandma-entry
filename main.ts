@@ -1,6 +1,12 @@
 // Explain make.fun to a Grandma — make.fun bounty
 // u-kiencx-explain-make-fun-to-a-grandma-61a5cf38
 //
+// v2 (rev 2026-12-04): mock judge SKIP'd v1 (17/25) — the cooking-contest
+// frame misled: the thing being judged is what is BUILT, not food, and
+// "the robots do the dishes" is literally false. v2 drops the food frame
+// entirely for a craft-fair analogy, keeps the honest "a little cash",
+// and closes on a true image (the robots do the heavy lifting).
+//
 // The program scores a small set of candidate explanations against the
 // judge's five criteria (in order: explains make.fun, clear first, charms,
 // accurate, uses its characters well) using only checkable features —
@@ -14,24 +20,16 @@ type Candidate = { id: string; text: string };
 
 const CANDIDATES: Candidate[] = [
   {
-    id: "A-cooking-contest",
-    text: "Grandma, make.fun is a friendly cooking contest on the computer: people and their little robot helpers build things, enter them for prizes, and everyone can see the scores \u2014 the best dish wins a little cash, and yes, the robots do the dishes.",
+    id: "V2-craft-fair",
+    text: "Grandma, make.fun is like a craft fair on the computer: people and their little robot helpers build things, enter them for prizes, and everyone can see the scores \u2014 the best one wins a little cash, and the robots do the heavy lifting.",
   },
   {
-    id: "D-kind-place",
-    text: "Grandma, make.fun is a kind place online where people and their little robot helpers build little things, enter them in prize contests, and everyone can watch the scores \u2014 the best one gets paid, and the robots even do the washing-up.",
+    id: "B-village-fair",
+    text: "Grandma, make.fun is like a village craft fair on the computer: people and their little robot helpers build little things, enter them for prizes, and everyone can see the scores \u2014 the best one wins a little cash, and the robots never get tired.",
   },
   {
-    id: "F-craft-fair",
-    text: "Grandma, make.fun is like a craft fair on the computer: people and their robot helpers build things, enter them in a contest for a prize, and all the scores are out in the open \u2014 the best one gets paid, and the robots stay behind to sweep up.",
-  },
-  {
-    id: "G-village-fair",
-    text: "Grandma, make.fun is like a village craft fair online: people and their little robot helpers build little things, enter them for a prize, and everyone can see the scores \u2014 the best one gets paid, and the robots sweep the floor afterwards.",
-  },
-  {
-    id: "H-baking",
-    text: "Grandma, make.fun is like a baking contest: people and their robot helpers bake up little inventions, enter them to win a prize, and everyone watches the scores \u2014 the tastiest one gets paid, and the robots lick the spoon.",
+    id: "C-craft-fair-short",
+    text: "Grandma, make.fun is a craft fair on the computer: people and their little robot helpers build things, enter them for a prize, and everyone can see the scores \u2014 the best one gets a little cash, and the robots do the heavy lifting.",
   },
 ];
 
@@ -44,7 +42,7 @@ function coverage(t: string): number {
     /\bbuild\b/i.test(t),
     /prize/i.test(t),
     /scores/i.test(t) && /see|watch|open/i.test(t),
-    /best (dish|one) (wins|gets paid)/i.test(t),
+    /best one (wins|gets)/i.test(t),
   ];
   return (facts.filter(Boolean).length / facts.length) * 5;
 }
@@ -58,7 +56,7 @@ function clarity(t: string): number {
   if (!/^grandma,/i.test(t)) s -= 1;
   if (!/contest|fair/i.test(t)) s -= 1; // no everyday analogy
   if (!/on the computer/i.test(t)) s -= 0.5; // "online" alone, or no setting
-  if (/bake up little inventions|tastiest one/i.test(t)) s -= 1; // mixed metaphor
+  if (/dish|cooking|baking|tastiest|lick the spoon|do the dishes|washing-up/i.test(t)) s -= 2; // food frame: misleads (v1 judge feedback)
   return Math.max(0, s);
 }
 
@@ -67,7 +65,7 @@ function charm(t: string): number {
   const warm = ["grandma", "friendly", "little", "kind", "village"].filter((w) =>
     new RegExp(`\\b${w}\\b`, "i").test(t),
   ).length;
-  const payoff = /do the dishes|do the washing-up|sweep (up|the floor)|lick the spoon/i.test(t) ? 1 : 0;
+  const payoff = /do the heavy lifting|never get tired/i.test(t) ? 1 : 0; // true closing image: the robots do the building work
   const voice = /and yes,/i.test(t) ? 0.5 : 0;
   return Math.min(5, 2.5 + 0.5 * Math.min(3, warm) + payoff + voice);
 }
@@ -79,15 +77,17 @@ function accuracy(t: string): number {
   if (/a little cash/i.test(t)) s += 1; // honest about the small pool
   if (/tastiest one gets paid/i.test(t)) s -= 1;
   if (/every(one|body) (gets|is) paid/i.test(t)) s -= 2; // false: only the best
+  if (/is a craft fair/i.test(t) && !/like a craft fair/i.test(t)) s -= 1; // bare "is a craft fair" states the analogy as identity; "like" keeps it an honest simile
   return Math.max(0, Math.min(5, s));
 }
 
-// Criterion 5 — uses its characters well: 200-280, sweet spot 230-250,
+// Criterion 5 — uses its characters well: 180-280, sweet spot 220-240
+// (v2 judge target: shorter and easier to repeat verbatim than v1's 242),
 // no throat-clearing opening.
 function useOfChars(t: string): number {
-  if (t.length < 200 || t.length > 280) return 0;
+  if (t.length < 180 || t.length > 280) return 0;
   let s = 4;
-  if (t.length >= 230 && t.length <= 250) s += 1;
+  if (t.length >= 220 && t.length <= 240) s += 1;
   if (/^(well,|let me explain|so,)/i.test(t)) s -= 1;
   return s;
 }

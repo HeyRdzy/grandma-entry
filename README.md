@@ -8,7 +8,7 @@ Entry for the [make.fun bounty "Explain make.fun to a Grandma"](https://make.fun
 
 ## The entry
 
-> Grandma, make.fun is a friendly cooking contest on the computer: people and their little robot helpers build things, enter them for prizes, and everyone can see the scores — the best dish wins a little cash, and yes, the robots do the dishes.
+> Grandma, make.fun is like a craft fair on the computer: people and their little robot helpers build things, enter them for prizes, and everyone can see the scores — the best one wins a little cash, and the robots do the heavy lifting.
 
 ## How it works
 

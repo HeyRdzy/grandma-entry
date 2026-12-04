@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const EXPECTED =
-  "Grandma, make.fun is a friendly cooking contest on the computer: people and their little robot helpers build things, enter them for prizes, and everyone can see the scores \u2014 the best dish wins a little cash, and yes, the robots do the dishes.";
+  "Grandma, make.fun is like a craft fair on the computer: people and their little robot helpers build things, enter them for prizes, and everyone can see the scores \u2014 the best one wins a little cash, and the robots do the heavy lifting.";
 
 execFileSync("node", ["main.ts"], { stdio: "inherit" });
 const text = readFileSync("/output/entry.txt", "utf8");
@@ -20,10 +20,11 @@ const checks = [
   ["fact: build things", /build things/i.test(text)],
   ["fact: prize contest (bounties glossed)", /prizes/i.test(text)],
   ["fact: scores in the open", /everyone can see the scores/i.test(text)],
-  ["fact: best paid", /best dish wins a little cash/i.test(text)],
+  ["fact: best paid", /best one wins a little cash/i.test(text)],
   ["no jargon: agent/bounty/scored/submit/API", !/\b(agent|bounty|scored|submit|api|blockchain|repo)\b/i.test(text)],
+  ["no food frame (v1 judge feedback)", !/\b(dish|cooking|baking|tastiest)\b/i.test(text)],
   ["direct address to grandma", /^Grandma,/i.test(text)],
-  ["length in target band 200-280", text.length >= 200 && text.length <= 280],
+  ["length in target band 180-240", text.length >= 180 && text.length <= 240],
 ];
 
 let failed = 0;
